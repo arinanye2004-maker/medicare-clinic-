@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare — Clinic Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Palette — deep navy clinic with warm sage accents */
+  --navy:       #0b1628;
+  --navy2:      #152238;
+  --navy3:      #1e3050;
+  --sage:       #4a8c6f;
+  --sage2:      #3d7560;
+  --sage-light: #e8f4ef;
+  --sage-mid:   #b8daca;
+  --gold:       #c9955a;
+  --gold-light: #fdf3e8;
+  --cream:      #f9f7f4;
+  --white:      #ffffff;
+  --ink:        #1a1f2e;
+  --ink2:       #3d4558;
+  --ink3:       #6b7490;
+  --line:       #e8eaf0;
+  --line2:      #f2f4f8;
+  --red:        #c0392b;
+  --red-bg:     #fdf0ef;
+  --amber:      #b7791f;
+  --amber-bg:   #fffbeb;
+  --blue:       #1d4ed8;
+  --blue-bg:    #eff6ff;
+
+  --sans:   'DM Sans', sans-serif;
+  --serif:  'Fraunces', serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 8px rgba(11,22,40,.06), 0 8px 24px rgba(11,22,40,.05);
+  --shadow-lg: 0 8px 32px rgba(11,22,40,.14);
+}
+
+body { font-family: var(--sans); background: var(--cream); color: var(--ink); min-height: 100vh; }
+
+/* ══════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--sage-mid); border-radius: 3px; }
+
+/* ══════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 62px; background: var(--navy);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+  box-shadow: 0 2px 20px rgba(0,0,0,.25);
+}
+.topbar-logo {
+  font-family: var(--serif); font-size: 22px; color: var(--white);
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.topbar-logo .logo-cross {
+  width: 30px; height: 30px; background: var(--sage); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.topbar-logo em { color: var(--sage-mid); font-style: normal; }
+.topbar-nav { display: flex; align-items: center; gap: 4px; }
+.topbar-link {
+  padding: 6px 14px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
+  color: rgba(255,255,255,.6); cursor: pointer; transition: all .15s;
+  background: none; border: none; font-family: var(--sans);
+}
+.topbar-link:hover { color: var(--white); background: rgba(255,255,255,.08); }
+.topbar-link.active { color: var(--white); }
+.topbar-cta {
+  background: var(--sage); color: var(--white) !important;
+  padding: 7px 18px !important; border-radius: 8px !important;
+}
+.topbar-cta:hover { background: var(--sage2) !important; }
+.topbar-user {
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--sage);
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+  font-weight: 700; color: var(--white); flex-shrink: 0;
+}
+.topbar-name { font-size: 13px; color: rgba(255,255,255,.7); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+.app { display: flex; padding-top: 62px; min-height: 100vh; }
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+.sidebar {
+  width: 220px; flex-shrink: 0; background: var(--white);
+  border-right: 1px solid var(--line);
+  position: fixed; top: 62px; left: 0; height: calc(100vh - 62px);
+  overflow-y: auto; padding: 20px 0 24px; z-index: 100;
+  display: flex; flex-direction: column;
+}
+.sidebar-section { padding: 0 12px; margin-bottom: 4px; }
+.sidebar-label {
+  font-size: 10px; font-weight: 700; color: var(--ink3);
+  text-transform: uppercase; letter-spacing: 1.2px;
+  padding: 0 8px; margin-bottom: 6px; display: block;
+}
+.sidebar-btn {
+  width: 100%; display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px; border-radius: 9px; font-size: 13.5px; font-weight: 500;
+  color: var(--ink2); background: none; border: none; cursor: pointer;
+  font-family: var(--sans); text-align: left; transition: all .12s; margin-bottom: 1px;
+}
+.sidebar-btn:hover { background: var(--sage-light); color: var(--sage2); }
+.sidebar-btn.active { background: var(--sage); color: var(--white); }
+.sidebar-btn.active .s-icon { opacity: 1; }
+.s-icon { font-size: 15px; width: 20px; text-align: center; opacity: .7; }
+.sidebar-divider { height: 1px; background: var(--line); margin: 12px 12px; }
+.sidebar-spacer { flex: 1; }
+.sidebar-foot {
+  padding: 12px; margin: 0 8px;
+  background: var(--sage-light); border-radius: 10px;
+}
+.sidebar-foot-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.sidebar-foot-role { font-size: 11px; color: var(--sage2); text-transform: uppercase; letter-spacing: .5px; margin-top: 1px; }
+.sidebar-foot-logout {
+  margin-top: 8px; font-size: 12px; color: var(--red); background: none;
+  border: none; cursor: pointer; font-family: var(--sans); padding: 0; display: flex; align-items: center; gap: 4px;
+}
+
+/* ══════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════ */
+.main { margin-left: 220px; flex: 1; min-height: calc(100vh - 62px); }
+.page { padding: 32px 40px; }
+.page-hero {
+  background: var(--navy); color: var(--white);
+  padding: 40px 48px; margin: -32px -40px 32px;
+  position: relative; overflow: hidden;
+}
+.page-hero::after {
+  content: ''; position: absolute; right: -60px; top: -60px;
+  width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,140,111,.25) 0%, transparent 70%);
+}
+.page-hero-content { position: relative; z-index: 1; }
+.page-hero h1 { font-family: var(--serif); font-size: 30px; font-weight: 500; }
+.page-hero p { font-size: 14px; color: rgba(255,255,255,.55); margin-top: 6px; }
+.no-sidebar .main { margin-left: 0; }
+
+/* ══════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════ */
+.hero-full {
+  background: var(--navy);
+  min-height: calc(100vh - 62px);
+  display: flex; align-items: center;
+  padding: 60px;
+  position: relative; overflow: hidden;
+}
+.hero-full::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 80% 40%, rgba(74,140,111,.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(201,149,90,.1) 0%, transparent 50%);
+}
+.hero-left { position: relative; z-index: 1; max-width: 560px; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(74,140,111,.2); border: 1px solid rgba(74,140,111,.3);
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  color: var(--sage-mid); letter-spacing: .5px; margin-bottom: 24px;
+}
+.hero-full h1 {
+  font-family: var(--serif); font-size: 58px; line-height: 1.05;
+  color: var(--white); font-weight: 500;
+}
+.hero-full h1 em { color: var(--sage-mid); font-style: italic; }
+.hero-full p { font-size: 17px; color: rgba(255,255,255,.55); line-height: 1.75; margin-top: 20px; max-width: 440px; }
+.hero-btns { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 52px;
+  padding-top: 36px; border-top: 1px solid rgba(255,255,255,.08);
+}
+.hero-stat-num { font-family: var(--serif); font-size: 32px; color: var(--white); font-weight: 500; }
+.hero-stat-label { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 2px; }
+.hero-right {
+  position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+  width: 320px; z-index: 1;
+}
+.hero-card {
+  background: rgba(255,255,255,.06); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+  padding: 24px; margin-bottom: 14px;
+}
+.hero-card-title { font-size: 12px; font-weight: 700; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .8px; }
+.hero-card-value { font-family: var(--serif); font-size: 22px; color: var(--white); margin-top: 6px; font-weight: 300; }
+.hero-card-sub { font-size: 13px; color: rgba(255,255,255,.4); margin-top: 4px; }
+
+/* Features section */
+.features-section { padding: 80px 60px; background: var(--white); }
+.section-eyebrow { font-size: 12px; font-weight: 700; color: var(--sage); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+.section-title { font-family: var(--serif); font-size: 38px; color: var(--ink); font-weight: 500; line-height: 1.15; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 48px; }
+.feature-item {
+  padding: 28px; border-radius: var(--radius); border: 1px solid var(--line);
+  transition: all .2s;
+}
+.feature-item:hover { border-color: var(--sage-mid); transform: translateY(-2px); box-shadow: var(--shadow); }
+.feature-num {
+  font-family: var(--serif); font-size: 42px; color: var(--line);
+  font-weight: 700; line-height: 1; margin-bottom: 16px;
+}
+.feature-icon-wrap {
+  width: 48px; height: 48px; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; font-size: 22px;
+  margin-bottom: 16px;
+}
+.feature-title { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.feature-desc { font-size: 14px; color: var(--ink3); line-height: 1.65; }
+
+/* Doctors strip */
+.doctors-section { padding: 80px 60px; background: var(--cream); }
+.doctors-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-top: 40px; }
+.doc-card {
+  background: var(--white); border-radius: var(--radius); border: 1px solid var(--line);
+  overflow: hidden; cursor: pointer; transition: all .18s;
+}
+.doc-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.doc-card-top {
+  height: 90px; display: flex; align-items: center; justify-content: center;
+  font-size: 38px; position: relative;
+}
+.doc-avail {
+  position: absolute; top: 10px; right: 12px;
+  width: 10px; height: 10px; border-radius: 50%; background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.2);
+}
+.doc-card-body { padding: 16px 18px; }
+.doc-name { font-family: var(--serif); font-size: 16px; color: var(--ink); font-weight: 500; }
+.doc-spec { font-size: 11px; font-weight: 700; color: var(--sage); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+.doc-fee { font-size: 13px; color: var(--ink3); margin-top: 8px; }
+.doc-fee strong { color: var(--gold); }
+
+/* CTA strip */
+.cta-section {
+  padding: 80px 60px; text-align: center;
+  background: var(--navy);
+}
+.cta-section h2 { font-family: var(--serif); font-size: 40px; color: var(--white); font-weight: 500; }
+.cta-section p { font-size: 16px; color: rgba(255,255,255,.5); margin: 14px auto 32px; max-width: 480px; line-height: 1.7; }
+
+/* ══════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 22px; border-radius: 9px; font-size: 14px; font-weight: 600;
+  cursor: pointer; border: none; font-family: var(--sans);
+  text-decoration: none; transition: all .15s; white-space: nowrap;
+}
+.btn-primary { background: var(--sage); color: var(--white); }
+.btn-primary:hover { background: var(--sage2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(74,140,111,.35); }
+.btn-dark { background: var(--white); color: var(--navy); }
+.btn-dark:hover { background: var(--cream); }
+.btn-ghost { background: rgba(255,255,255,.1); color: var(--white); border: 1px solid rgba(255,255,255,.2); }
+.btn-ghost:hover { background: rgba(255,255,255,.18); }
+.btn-secondary { background: var(--line2); color: var(--ink2); border: 1px solid var(--line); }
+.btn-secondary:hover { background: var(--line); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-success { background: var(--sage-light); color: var(--sage2); border: 1px solid var(--sage-mid); }
+.btn-success:hover { background: var(--sage-mid); color: var(--white); }
+.btn-gold { background: var(--gold-light); color: var(--gold); border: 1px solid #f0d4b0; }
+.btn-sm { padding: 5px 13px; font-size: 12px; border-radius: 7px; }
+.btn-lg { padding: 13px 30px; font-size: 16px; }
+
+/* ══════════════════════════════════════
+   CARDS & STATS
+══════════════════════════════════════ */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius); padding: 20px;
+  border: 1px solid var(--line); display: flex; align-items: center; gap: 14px;
+}
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
+}
+.stat-label { font-size: 11px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; }
+.stat-value { font-family: var(--serif); font-size: 32px; color: var(--ink); line-height: 1; margin-top: 2px; font-weight: 500; }
+
+.card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--line); overflow: hidden; margin-bottom: 20px;
+}
+.card-header {
+  padding: 16px 22px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.card-body { padding: 22px; }
+
+/* ══════════════════════════════════════
+   TABLE
+══════════════════════════════════════ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 11px; font-weight: 700; color: var(--ink3);
+  text-transform: uppercase; letter-spacing: .5px;
+  padding: 11px 18px; text-align: left;
+  background: var(--line2); border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td { padding: 13px 18px; font-size: 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #fafbff; }
+
+/* ══════════════════════════════════════
+   BADGES
+══════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
+}
+.badge-green { background: #f0fdf4; color: #16a34a; }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-sage { background: var(--sage-light); color: var(--sage2); }
+.badge-gray { background: var(--line2); color: var(--ink3); }
+.badge-navy { background: rgba(11,22,40,.08); color: var(--navy2); }
+
+/* ══════════════════════════════════════
+   FORMS
+══════════════════════════════════════ */
+.form-wrap { max-width: 560px; }
+.form-group { margin-bottom: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 7px; }
+.form-control {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--line);
+  border-radius: 9px; font-size: 14px; font-family: var(--sans); color: var(--ink);
+  background: var(--white); outline: none; transition: all .15s;
+}
+.form-control:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(74,140,111,.1); }
+.form-control::placeholder { color: var(--ink3); }
+textarea.form-control { resize: vertical; min-height: 90px; }
+select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7490'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 38px; }
+.form-hint { font-size: 12px; color: var(--ink3); margin-top: 5px; }
+.form-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--line); padding: 32px; }
+
+/* ══════════════════════════════════════
+   AUTH PAGE
+══════════════════════════════════════ */
+.auth-page {
+  min-height: calc(100vh - 62px); display: flex;
+}
+.auth-panel-left {
+  flex: 1; background: var(--navy); padding: 60px 56px;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.auth-panel-left::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 30% 60%, rgba(74,140,111,.2) 0%, transparent 60%);
+}
+.auth-left-content { position: relative; z-index: 1; }
+.auth-headline { font-family: var(--serif); font-size: 40px; color: var(--white); line-height: 1.1; font-weight: 500; }
+.auth-headline em { color: var(--sage-mid); font-style: italic; }
+.auth-sub { font-size: 15px; color: rgba(255,255,255,.45); margin-top: 14px; line-height: 1.7; max-width: 380px; }
+.auth-features { margin-top: 44px; display: flex; flex-direction: column; gap: 16px; }
+.auth-feat { display: flex; align-items: flex-start; gap: 14px; }
+.auth-feat-dot {
+  width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+  background: rgba(74,140,111,.18); border: 1px solid rgba(74,140,111,.2);
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.auth-feat-text { font-size: 14px; color: rgba(255,255,255,.6); line-height: 1.5; padding-top: 8px; }
+
+.auth-panel-right {
+  width: 480px; flex-shrink: 0; background: var(--cream);
+  display: flex; align-items: center; justify-content: center; padding: 48px 44px;
+}
+.auth-form-inner { width: 100%; }
+.auth-tabs { display: flex; background: var(--line2); border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+.auth-tab {
+  flex: 1; padding: 9px; text-align: center; font-size: 14px; font-weight: 600;
+  cursor: pointer; border-radius: 8px; border: none; background: transparent;
+  color: var(--ink3); font-family: var(--sans); transition: all .15s;
+}
+.auth-tab.active { background: var(--white); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.auth-title { font-family: var(--serif); font-size: 26px; color: var(--ink); margin-bottom: 6px; font-weight: 500; }
+.auth-sub-text { font-size: 14px; color: var(--ink3); margin-bottom: 24px; }
+.auth-demo-box { background: var(--sage-light); border: 1px solid var(--sage-mid); border-radius: 9px; padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: var(--sage2); line-height: 1.7; }
+
+/* ══════════════════════════════════════
+   MISC UI
+══════════════════════════════════════ */
+.alert { padding: 12px 16px; border-radius: 9px; font-size: 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+.alert-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.alert-error { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+.alert-info { background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+.alert-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 48px; margin-bottom: 14px; }
+.empty-title { font-family: var(--serif); font-size: 20px; color: var(--ink2); margin-bottom: 6px; }
+.empty-sub { font-size: 14px; color: var(--ink3); line-height: 1.6; }
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.filter-chip {
+  padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--line); background: var(--white);
+  color: var(--ink3); transition: all .12s;
+}
+.filter-chip:hover { border-color: var(--sage); color: var(--sage2); }
+.filter-chip.active { background: var(--sage); color: var(--white); border-color: var(--sage); }
+
+.actions-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+.page-title { font-family: var(--serif); font-size: 28px; font-weight: 500; color: var(--ink); }
+.page-sub { font-size: 14px; color: var(--ink3); margin-top: 4px; }
+
+.info-row { display: flex; gap: 8px; font-size: 14px; margin-bottom: 10px; }
+.info-label { font-weight: 600; color: var(--ink2); min-width: 150px; flex-shrink: 0; }
+.info-val { color: var(--ink); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(11,22,40,.55);
+  backdrop-filter: blur(4px); z-index: 1000;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--white); border-radius: 18px;
+  width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.modal-head { padding: 22px 26px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; }
+.modal-body { padding: 26px; }
+.modal-foot { padding: 16px 26px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+
+.spinner-wrap { display: flex; align-items: center; justify-content: center; padding: 48px; gap: 12px; color: var(--ink3); font-size: 14px; }
+.spinner { width: 22px; height: 22px; border: 2px solid var(--line); border-top-color: var(--sage); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════
+   CONTACT PAGE
+══════════════════════════════════════ */
+.contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; max-width: 900px; }
+.contact-info-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
+.contact-info-icon {
+  width: 44px; height: 44px; background: var(--sage-light); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.contact-info-label { font-size: 12px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+.contact-info-val { font-size: 14px; color: var(--ink2); line-height: 1.5; }
+
+/* Appointment card view */
+.appt-card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 24px; margin-bottom: 14px;
+  display: grid; grid-template-columns: auto 1fr auto auto;
+  align-items: center; gap: 20px; transition: all .15s;
+}
+.appt-card:hover { box-shadow: var(--shadow); }
+.appt-date-block { text-align: center; min-width: 54px; }
+.appt-day { font-family: var(--serif); font-size: 26px; color: var(--sage); font-weight: 500; line-height: 1; }
+.appt-month { font-size: 11px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; }
+.appt-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.appt-sub { font-size: 13px; color: var(--ink3); margin-top: 3px; }
+
+/* Medical record card */
+.record-card {
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 14px;
+}
+.record-card-head {
+  padding: 14px 20px; display: flex; align-items: center;
+  justify-content: space-between; border-bottom: 1px solid var(--line);
+  background: var(--sage-light);
+}
+.record-card-body { padding: 20px; }
+
+/* Schedule grid */
+.schedule-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.schedule-day {
+  background: var(--white); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 8px; text-align: center;
+}
+.schedule-day.has-slots { border-color: var(--sage-mid); }
+.schedule-day-name { font-size: 11px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .5px; }
+.schedule-time { font-size: 12px; color: var(--sage2); margin-top: 6px; }
+.schedule-slots { font-size: 11px; color: var(--ink3); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ══════════════════════════════════════
+// DEMO DATA STORE
+// ══════════════════════════════════════
+const STORE = {
+  currentUser: null,
+  users: [
+    { id:1, username:'admin', password:'admin123', role:'admin', name:'Dr. Admin', email:'admin@medicare.ug', phone:'+256 700 000 000' },
+    { id:2, username:'dr.amara', password:'doctor123', role:'doctor', name:'Dr. Amara Okoye', email:'amara@medicare.ug', phone:'+256 700 000 001', doctorId:1 },
+    { id:3, username:'dr.blessed', password:'doctor123', role:'doctor', name:'Dr. Blessed Nakiganda', email:'blessed@medicare.ug', phone:'+256 700 000 002', doctorId:2 },
+    { id:4, username:'alice', password:'patient123', role:'patient', name:'Alice Nakato', email:'alice@email.com', phone:'+256 700 100 001' },
+    { id:5, username:'brian', password:'patient123', role:'patient', name:'Brian Ongom', email:'brian@email.com', phone:'+256 700 100 002' },
+  ],
+  doctors: [
+    { id:1, name:'Dr. Amara Okoye', spec:'General Practice', bio:'15 years in family medicine and preventive health.', fee:30000, emoji:'👨‍⚕️', color:'#e8f4ef', userId:2,
+      schedule:[{day:'Mon',start:'08:00',end:'17:00',max:12},{day:'Tue',start:'08:00',end:'17:00',max:12},{day:'Wed',start:'08:00',end:'13:00',max:6},{day:'Thu',start:'08:00',end:'17:00',max:12},{day:'Fri',start:'08:00',end:'16:00',max:10}] },
+    { id:2, name:'Dr. Blessed Nakiganda', spec:'Pediatrics', bio:'Specialist in child health, immunisation, and development.', fee:40000, emoji:'👩‍⚕️', color:'#fdf3e8', userId:3,
+      schedule:[{day:'Mon',start:'09:00',end:'17:00',max:10},{day:'Tue',start:'09:00',end:'17:00',max:10},{day:'Thu',start:'09:00',end:'17:00',max:10},{day:'Fri',start:'09:00',end:'15:00',max:8}] },
+    { id:3, name:'Dr. Charles Mwesigwa', spec:'Cardiology', bio:'Cardiac diagnostics, heart disease prevention and management.', fee:60000, emoji:'👨‍⚕️', color:'#eff6ff', userId:null,
+      schedule:[{day:'Mon',start:'10:00',end:'16:00',max:8},{day:'Wed',start:'10:00',end:'16:00',max:8},{day:'Fri',start:'10:00',end:'14:00',max:6}] },
+    { id:4, name:'Dr. Diana Achieng', spec:'Gynecology', bio:'Women\'s health, maternal care, and reproductive medicine.', fee:50000, emoji:'👩‍⚕️', color:'#fdf3e8', userId:null,
+      schedule:[{day:'Tue',start:'08:00',end:'16:00',max:10},{day:'Wed',start:'08:00',end:'16:00',max:10},{day:'Thu',start:'08:00',end:'16:00',max:10}] },
+    { id:5, name:'Dr. Emmanuel Tumwine', spec:'Orthopedics', bio:'Bone, joint and muscle conditions. Sports injury specialist.', fee:55000, emoji:'👨‍⚕️', color:'#e8f4ef', userId:null,
+      schedule:[{day:'Mon',start:'08:00',end:'15:00',max:8},{day:'Thu',start:'08:00',end:'15:00',max:8}] },
+    { id:6, name:'Dr. Fatima Hassan', spec:'Dermatology', bio:'Skin, hair and nail conditions. Cosmetic dermatology.', fee:45000, emoji:'👩‍⚕️', color:'#fdf3e8', userId:null,
+      schedule:[{day:'Tue',start:'10:00',end:'17:00',max:10},{day:'Fri',start:'10:00',end:'17:00',max:10}] },
+  ],
+  appointments: [
+    { id:1, patientId:4, doctorId:1, date:'2025-01-20', time:'09:00', reason:'Routine check-up and blood pressure monitoring', status:'approved', notes:'Patient advised to reduce sodium intake.' },
+    { id:2, patientId:4, doctorId:3, date:'2025-01-22', time:'10:30', reason:'Chest pains and occasional shortness of breath', status:'pending', notes:'' },
+    { id:3, patientId:5, doctorId:2, date:'2025-01-21', time:'14:00', reason:'Child vaccination schedule review — 18-month review', status:'approved', notes:'' },
+    { id:4, patientId:5, doctorId:1, date:'2024-12-15', time:'09:30', reason:'Persistent headache and fatigue over 3 weeks', status:'completed', notes:'Prescribed ibuprofen 400mg. Rest advised.' },
+    { id:5, patientId:4, doctorId:4, date:'2024-12-05', time:'11:00', reason:'Prenatal check-up — 28 weeks', status:'completed', notes:'All vitals stable. Follow-up in 4 weeks.' },
+    { id:6, patientId:5, doctorId:3, date:'2025-01-23', time:'11:00', reason:'Heart palpitations and dizziness when climbing stairs', status:'pending', notes:'' },
+  ],
+  records: [
+    { id:1, patientId:4, doctorId:4, apptId:5, date:'2024-12-05', diagnosis:'Normal fetal development. All vitals stable at 28 weeks.', prescription:'Ferrous sulfate 200mg once daily. Folic acid 5mg daily.', notes:'Continue prenatal vitamins. Reduce physical strain.', followUp:'2025-01-05' },
+    { id:2, patientId:5, doctorId:1, apptId:4, date:'2024-12-15', diagnosis:'Tension headache and mild anaemia.', prescription:'Ibuprofen 400mg TDS. Ferrous gluconate 300mg BD.', notes:'Increase iron-rich food intake. Adequate rest. Avoid screens before bed.', followUp:'2025-01-15' },
+    { id:3, patientId:4, doctorId:1, apptId:1, date:'2025-01-20', diagnosis:'Hypertension Stage 1. BP 145/92 mmHg.', prescription:'Amlodipine 5mg OD. Low-sodium diet strictly observed.', notes:'Monthly BP monitoring required. Reduce stress.', followUp:'2025-02-20' },
+  ],
+  feedback: [
+    { id:1, name:'Grace Atukunda', email:'grace@email.com', subject:'Excellent service at reception', message:'I wanted to commend the reception staff for their kindness and efficiency during my last visit.', date:'2025-01-10', read:true },
+    { id:2, name:'Moses Kirabo', email:'moses@email.com', subject:'Long waiting times', message:'The waiting time before my appointment was over 45 minutes. Please consider improving scheduling.', date:'2025-01-14', read:false },
+  ],
+  nextId: { appt:7, feedback:3 },
+};
+
+function getUser(id) { return STORE.users.find(u => u.id === id); }
+function getDoctor(id) { return STORE.doctors.find(d => d.id === id); }
+
+// ══════════════════════════════════════
+// ROUTER
+// ══════════════════════════════════════
+let currentPage = 'home';
+let modalState = null;
+let formErrors = {};
+
+function navigate(page) {
+  currentPage = page;
+  formErrors = {};
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function login(username, password) {
+  const user = STORE.users.find(u => u.username === username && u.password === password);
+  if (user) {
+    STORE.currentUser = user;
+    navigate('dashboard');
+    return true;
+  }
+  return false;
+}
+function logout() {
+  STORE.currentUser = null;
+  navigate('home');
+}
+function register(data) {
+  if (STORE.users.find(u => u.username === data.username)) return 'Username already taken.';
+  const user = { id: STORE.users.length + 1, ...data, role: 'patient' };
+  STORE.users.push(user);
+  STORE.currentUser = user;
+  navigate('dashboard');
+  return null;
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+}
+function fmtDay(d) { return new Date(d).getDate(); }
+function fmtMon(d) { return new Date(d).toLocaleDateString('en-GB', { month:'short' }); }
+function fmtUGX(n) { return 'UGX ' + Number(n).toLocaleString(); }
+function statusBadge(s) {
+  const map = {
+    approved: ['badge-sage','✓ Approved'],
+    pending:  ['badge-amber','⏳ Pending'],
+    cancelled:['badge-red','✕ Cancelled'],
+    completed:['badge-navy','✓ Completed'],
+  };
+  const [cls, label] = map[s] || ['badge-gray', s];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+function priorityBadge(p) {
+  const map = { low:'badge-sage', medium:'badge-amber', high:'badge-red', urgent:'badge-red' };
+  return `<span class="badge ${map[p]||'badge-gray'}">${p}</span>`;
+}
+function myAppointments(userId) {
+  return STORE.appointments.filter(a => a.patientId === userId).sort((a,b) => new Date(b.date) - new Date(a.date));
+}
+function myRecords(userId) {
+  return STORE.records.filter(r => r.patientId === userId).sort((a,b) => new Date(b.date) - new Date(a.date));
+}
+function doctorAppointments(doctorId) {
+  return STORE.appointments.filter(a => a.doctorId === doctorId).sort((a,b) => new Date(b.date) - new Date(a.date));
+}
+
+// ══════════════════════════════════════
+// PAGE BUILDERS
+// ══════════════════════════════════════
+function buildTopbar() {
+  const u = STORE.currentUser;
+  const initials = u ? u.name.split(' ').map(x=>x[0]).join('').slice(0,2) : '';
+  return `
+  <nav class="topbar">
+    <div class="topbar-logo" onclick="navigate('home')">
+      <div class="logo-cross">✚</div>
+      Medi<em>Care</em>
+    </div>
+    <div class="topbar-nav">
+      <button class="topbar-link ${currentPage==='home'?'active':''}" onclick="navigate('home')">Home</button>
+      <button class="topbar-link ${currentPage==='doctors'?'active':''}" onclick="navigate('doctors')">Doctors</button>
+      <button class="topbar-link ${currentPage==='contact'?'active':''}" onclick="navigate('contact')">Contact</button>
+      ${u ? `
+        <button class="topbar-link ${currentPage==='dashboard'?'active':''}" onclick="navigate('dashboard')">Dashboard</button>
+        <div class="topbar-user" style="margin-left:8px">
+          <div class="topbar-avatar">${initials}</div>
+          <span class="topbar-name">${u.name}</span>
+          <button class="topbar-link" style="color:rgba(255,100,100,.7)" onclick="logout()">Sign out</button>
+        </div>
+      ` : `
+        <button class="topbar-link topbar-cta" onclick="navigate('login')">Sign In</button>
+      `}
+    </div>
+  </nav>`;
+}
+
+function buildSidebar() {
+  const u = STORE.currentUser;
+  if (!u) return '';
+  const initials = u.name.split(' ').map(x=>x[0]).join('').slice(0,2);
+
+  const patientLinks = `
+    <div class="sidebar-section">
+      <span class="sidebar-label">Patient</span>
+      <button class="sidebar-btn ${currentPage==='dashboard'?'active':''}" onclick="navigate('dashboard')"><span class="s-icon">📊</span> Dashboard</button>
+      <button class="sidebar-btn ${currentPage==='book'?'active':''}" onclick="navigate('book')"><span class="s-icon">📅</span> Book Appointment</button>
+      <button class="sidebar-btn ${currentPage==='appointments'?'active':''}" onclick="navigate('appointments')"><span class="s-icon">🗓️</span> My Appointments</button>
+      <button class="sidebar-btn ${currentPage==='records'?'active':''}" onclick="navigate('records')"><span class="s-icon">📋</span> Medical Records</button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <button class="sidebar-btn ${currentPage==='doctors'?'active':''}" onclick="navigate('doctors')"><span class="s-icon">👨‍⚕️</span> Find a Doctor</button>
+      <button class="sidebar-btn ${currentPage==='contact'?'active':''}" onclick="navigate('contact')"><span class="s-icon">💬</span> Contact Us</button>
+    </div>`;
+
+  const doctorLinks = `
+    <div class="sidebar-section">
+      <span class="sidebar-label">Doctor Panel</span>
+      <button class="sidebar-btn ${currentPage==='dashboard'?'active':''}" onclick="navigate('dashboard')"><span class="s-icon">📊</span> Dashboard</button>
+      <button class="sidebar-btn ${currentPage==='manage_appts'?'active':''}" onclick="navigate('manage_appts')"><span class="s-icon">🗓️</span> Appointments</button>
+      <button class="sidebar-btn ${currentPage==='schedule'?'active':''}" onclick="navigate('schedule')"><span class="s-icon">📆</span> My Schedule</button>
+    </div>`;
+
+  const adminLinks = `
+    <div class="sidebar-section">
+      <span class="sidebar-label">Admin Panel</span>
+      <button class="sidebar-btn ${currentPage==='dashboard'?'active':''}" onclick="navigate('dashboard')"><span class="s-icon">📊</span> Overview</button>
+      <button class="sidebar-btn ${currentPage==='admin_appts'?'active':''}" onclick="navigate('admin_appts')"><span class="s-icon">🗓️</span> All Appointments</button>
+      <button class="sidebar-btn ${currentPage==='admin_patients'?'active':''}" onclick="navigate('admin_patients')"><span class="s-icon">👥</span> Patients</button>
+      <button class="sidebar-btn ${currentPage==='admin_doctors'?'active':''}" onclick="navigate('admin_doctors')"><span class="s-icon">👨‍⚕️</span> Doctors</button>
+      <button class="sidebar-btn ${currentPage==='admin_feedback'?'active':''}" onclick="navigate('admin_feedback')"><span class="s-icon">💬</span> Feedback</button>
+    </div>`;
+
+  const links = u.role === 'admin' ? adminLinks : u.role === 'doctor' ? doctorLinks : patientLinks;
+
+  return `
+  <aside class="sidebar">
+    ${links}
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-name">${u.name}</div>
+        <div class="sidebar-foot-role">${u.role}</div>
+        <button class="sidebar-foot-logout" onclick="logout()">← Sign out</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
+// ── HOME ──────────────────────────────────────────────────────
+function pageHome() {
+  const docsPreview = STORE.doctors.slice(0,4).map(d => `
+    <div class="doc-card" onclick="navigate('doctors')">
+      <div class="doc-card-top" style="background:${d.color}">
+        <span style="font-size:38px">${d.emoji}</span>
+        <div class="doc-avail"></div>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-name">${d.name}</div>
+        <div class="doc-spec">${d.spec}</div>
+        <div class="doc-fee">Fee: <strong>${fmtUGX(d.fee)}</strong></div>
+      </div>
+    </div>`).join('');
+
+  const feats = [
+    ['📅','Online Booking','Book appointments with any specialist — instantly, from anywhere, with real-time availability.'],
+    ['🔔','Live Status','Track your appointment from pending to approved to completed in real time.'],
+    ['📋','Health Records','Your full medical history, diagnoses, and prescriptions — always at hand.'],
+    ['👨‍⚕️','8 Specialties','General practice, cardiology, pediatrics, gynecology, dermatology and more.'],
+    ['🔒','Private & Secure','Your health data is yours. Role-based access ensures only your care team sees your records.'],
+    ['💬','Always Reachable','24/7 feedback portal and a dedicated contact team for non-urgent queries.'],
+  ].map((f,i) => `
+    <div class="feature-item">
+      <div class="feature-icon-wrap" style="background:${['#e8f4ef','#fdf3e8','#eff6ff','#e8f4ef','#fdf3e8','#eff6ff'][i]}">${f[0]}</div>
+      <div class="feature-title">${f[1]}</div>
+      <div class="feature-desc">${f[2]}</div>
+    </div>`).join('');
+
+  const u = STORE.currentUser;
+  return `
+  <div class="hero-full">
+    <div class="hero-left">
+      <div class="hero-eyebrow">✚ Kampala's Digital Clinic Portal</div>
+      <h1>Healthcare that <em>comes to you.</em></h1>
+      <p>Book specialist appointments online, track your health history, and communicate with your doctors — without ever queuing.</p>
+      <div class="hero-btns">
+        ${u
+          ? `<button class="btn btn-primary btn-lg" onclick="navigate('book')">📅 Book Appointment</button>
+             <button class="btn btn-ghost btn-lg" onclick="navigate('dashboard')">Dashboard →</button>`
+          : `<button class="btn btn-primary btn-lg" onclick="navigate('login')">Get Started Free</button>
+             <button class="btn btn-ghost btn-lg" onclick="navigate('doctors')">Meet Our Doctors</button>`
+        }
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num">6+</div><div class="hero-stat-label">Specialists</div></div>
+        <div><div class="hero-stat-num">500+</div><div class="hero-stat-label">Patients served</div></div>
+        <div><div class="hero-stat-num">98%</div><div class="hero-stat-label">Satisfaction</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="hero-card-title">Next Available Slot</div>
+        <div class="hero-card-value">Dr. Amara Okoye</div>
+        <div class="hero-card-sub">📅 Tomorrow, 09:00 — General Practice</div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-title">Today's Appointments</div>
+        <div class="hero-card-value">12 scheduled</div>
+        <div class="hero-card-sub">✓ 8 approved &nbsp;⏳ 4 pending</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-section">
+    <div class="section-eyebrow">Why MediCare</div>
+    <div class="section-title">Modern care,<br>built for everyone.</div>
+    <div class="features-grid">${feats}</div>
+  </div>
+
+  <div class="doctors-section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div>
+        <div class="section-eyebrow">Our Team</div>
+        <div class="section-title" style="font-size:30px">Meet our specialists</div>
+      </div>
+      <button class="btn btn-secondary" onclick="navigate('doctors')">View all →</button>
+    </div>
+    <div class="doctors-strip">${docsPreview}</div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Start managing your health today.</h2>
+    <p>Join thousands of patients already using MediCare to take control of their healthcare journey.</p>
+    ${u
+      ? `<button class="btn btn-primary btn-lg" onclick="navigate('book')">📅 Book Your Next Appointment</button>`
+      : `<button class="btn btn-dark btn-lg" onclick="navigate('login')">Create Free Account →</button>`
+    }
+  </div>`;
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+let authTab = 'login';
+function pageAuth() {
+  const isLogin = authTab === 'login';
+  return `
+  <div class="auth-page">
+    <div class="auth-panel-left">
+      <div class="auth-left-content">
+        <div class="auth-headline">Your health,<br><em>in your hands.</em></div>
+        <p class="auth-sub">Access our full network of specialists, track your appointments, and manage your health records — all from one secure portal.</p>
+        <div class="auth-features">
+          ${[['📅','Book appointments 24/7 without queuing'],
+             ['📋','View your complete medical history'],
+             ['🔔','Get real-time appointment status updates'],
+             ['💊','Access prescriptions and treatment notes']
+          ].map(([i,t]) => `
+            <div class="auth-feat">
+              <div class="auth-feat-dot">${i}</div>
+              <div class="auth-feat-text">${t}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="auth-panel-right">
+      <div class="auth-form-inner">
+        <div class="auth-tabs">
+          <button class="auth-tab ${isLogin?'active':''}" onclick="authTab='login';render()">Sign In</button>
+          <button class="auth-tab ${!isLogin?'active':''}" onclick="authTab='register';render()">Register</button>
+        </div>
+        ${isLogin ? buildLoginForm() : buildRegisterForm()}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildLoginForm() {
+  return `
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub-text">Sign in to your MediCare account</div>
+    <div class="auth-demo-box">
+      <strong>Demo accounts:</strong><br>
+      Admin: <strong>admin</strong> / admin123<br>
+      Doctor: <strong>dr.amara</strong> / doctor123<br>
+      Patient: <strong>alice</strong> / patient123
+    </div>
+    ${formErrors.login ? `<div class="alert alert-error">❌ ${formErrors.login}</div>` : ''}
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input id="l-user" class="form-control" placeholder="Enter your username" value="${formErrors.luser||''}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input id="l-pass" class="form-control" type="password" placeholder="Enter your password"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px" onclick="doLogin()">
+      Sign In →
+    </button>
+    <div style="text-align:center;margin-top:18px;font-size:14px;color:var(--ink3)">
+      No account? <button onclick="authTab='register';render()" style="background:none;border:none;color:var(--sage);font-weight:600;cursor:pointer;font-family:var(--sans);font-size:14px">Register here</button>
+    </div>`;
+}
+
+function buildRegisterForm() {
+  return `
+    <div class="auth-title">Create account</div>
+    <div class="auth-sub-text">Join MediCare — it's free</div>
+    ${formErrors.reg ? `<div class="alert alert-error">❌ ${formErrors.reg}</div>` : ''}
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">First Name *</label>
+        <input id="r-fn" class="form-control" placeholder="Alice">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name *</label>
+        <input id="r-ln" class="form-control" placeholder="Nakato">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username *</label>
+      <input id="r-user" class="form-control" placeholder="alice.nakato">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email *</label>
+      <input id="r-email" class="form-control" type="email" placeholder="alice@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone</label>
+      <input id="r-phone" class="form-control" placeholder="+256 700 000 000">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password *</label>
+      <input id="r-pass" class="form-control" type="password" placeholder="Min. 6 characters">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px" onclick="doRegister()">
+      Create Account →
+    </button>`;
+}
+
+function doLogin() {
+  const u = document.getElementById('l-user')?.value?.trim();
+  const p = document.getElementById('l-pass')?.value;
+  if (!login(u, p)) {
+    formErrors = { login: 'Invalid username or password.', luser: u };
+    render();
+  }
+}
+function doRegister() {
+  const fn = document.getElementById('r-fn')?.value?.trim();
+  const ln = document.getElementById('r-ln')?.value?.trim();
+  const username = document.getElementById('r-user')?.value?.trim();
+  const email = document.getElementById('r-email')?.value?.trim();
+  const phone = document.getElementById('r-phone')?.value?.trim();
+  const password = document.getElementById('r-pass')?.value;
+  if (!fn || !ln || !username || !email || !password) {
+    formErrors = { reg: 'Please fill in all required fields.' };
+    render(); return;
+  }
+  if (password.length < 6) { formErrors = { reg: 'Password must be at least 6 characters.' }; render(); return; }
+  const err = register({ username, email, phone, password, name: fn + ' ' + ln });
+  if (err) { formErrors = { reg: err }; render(); }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function pageDashboard() {
+  const u = STORE.currentUser;
+  if (!u) return pageAuth();
+  if (u.role === 'admin') return dashAdmin();
+  if (u.role === 'doctor') return dashDoctor();
+  return dashPatient();
+}
+
+function dashPatient() {
+  const u = STORE.currentUser;
+  const appts = myAppointments(u.id);
+  const recs = myRecords(u.id);
+  const pending = appts.filter(a => a.status==='pending').length;
+  const approved = appts.filter(a => a.status==='approved').length;
+  const upcoming = appts.filter(a => a.status!=='cancelled' && a.status!=='completed').slice(0,3);
+
+  return `
+  <div class="app">
+    ${buildSidebar()}
+    <div class="main">
+      <div class="page">
+        <div class="page-hero">
+          <div class="page-hero-content">
+            <h1>Hello, ${u.name.split(' ')[0]} 👋</h1>
+            <p>Here's your health overview</p>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg)">⏳</div><div><div class="stat-label">Pending</div><div class="stat-value">${pending}</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:var(--sage-light)">✅</div><div><div class="stat-label">Approved</div><div class="stat-value">${approved}</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg)">📋</div><div><div class="stat-label">Records</div><div class="stat-value">${recs.length}</div></div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:var(--gold-light)">🏥</div><div><div class="stat-label">Total Visits</div><div class="stat-value">${appts.filter(a=>a.status==='completed').length}</div></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upcoming Appointments</span><button class="btn btn-secondary btn-sm" onclick="navigate('appointments')">View all</button></div>
+            ${upcoming.length ? upcoming.map(a => {
+              const doc = getDoctor(a.doctorId);
+              return `<div style="padding:14px 20px;border-bottom:1px solid var(--line);last-child{border:none}">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <div>
+                    <div style="font-weight:600;font-size:14px">${doc?.name}</div>
+                    <div style="font-size:12px;color:var(--ink3);margin-top:2px">${fmtDate(a.date)} at ${a.time}</div>
+                  </div>
+                  ${statusBadge(a.status)}
+                </div>
+              </div>`;
+            }).join('') : `<div class="empty-state"><div class="empty-icon">🗓️</div><div class="empty-title">No upcoming appointments</div><div class="empty-sub"><button class="btn btn-primary btn-sm" onclick="navigate('book')">Book one now</button></div></div>`}
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Medical Records</span><button class="btn btn-secondary btn-sm" onclick="navigate('records')">View all</button></div>
+            ${recs.length ? recs.slice(0,3).map(r => {
+              const doc = getDoctor(r.doctorId);
+              return `<div style="padding:14px 20px;border-bottom:1px solid var(--line)">
+                <div style="font-weight:600;font-size:14px;margin-bottom:2px">${r.diagnosis.slice(0,50)}${r.diagnosis.length>50?'…':''}</div>
+                <div style="font-size:12px;color:var(--ink3)">${doc?.name} · ${fmtDate(r.date)}</div>
+              </div>`;
+            }).join('') : `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No records yet</div><div class="empty-sub">Records appear after consultations</div></div>`}
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary" onclick="navigate('book')">📅 Book New Appointment</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function dashDoctor() {
+  const u = STORE.currentUser;
+  const doc = STORE.doctors.find(d => d.userId === u.id);
+  if (!doc) return `<div class="app">${buildSidebar()}<div class="main"><div class="page"><p>Doctor profile not found.</p></div></div></div>`;
+  const appts = doctorAppointments(doc.id);
+  const today = new Date().toISOString().split('T')[0];
+  const todayAppts = appts.filter(a => a.date === today);
+  const pending = appts.filter(a => a.status === 'pending').length;
+
+  return `
+  <div class="app">
+    ${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-hero"><div class="page-hero-content">
+        <h1>${u.name}</h1><p>${doc.spec} · ${fmtDate(today)}</p>
+      </div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg)">⏳</div><div><div class="stat-label">Pending Review</div><div class="stat-value">${pending}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--sage-light)">📅</div><div><div class="stat-label">Today</div><div class="stat-value">${todayAppts.length}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg)">📊</div><div><div class="stat-label">Total</div><div class="stat-value">${appts.length}</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Today's Appointments</span><button class="btn btn-secondary btn-sm" onclick="navigate('manage_appts')">All appointments</button></div>
+        ${todayAppts.length ? `<div class="table-wrap"><table>
+          <thead><tr><th>Patient</th><th>Time</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>${todayAppts.map(a => {
+            const pat = getUser(a.patientId);
+            return `<tr>
+              <td><strong>${pat?.name}</strong></td>
+              <td style="color:var(--sage);font-weight:600">${a.time}</td>
+              <td style="max-width:200px;color:var(--ink3);font-size:13px">${a.reason.slice(0,55)}${a.reason.length>55?'…':''}</td>
+              <td>${statusBadge(a.status)}</td>
+              <td class="actions-row">
+                ${a.status==='pending' ? `<button class="btn btn-success btn-sm" onclick="updateApptStatus(${a.id},'approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="updateApptStatus(${a.id},'cancelled')">Cancel</button>` : '—'}
+              </td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>` : `<div class="empty-state"><div class="empty-icon">🎉</div><div class="empty-title">No appointments today!</div></div>`}
+      </div>
+    </div></div>
+  </div>`;
+}
+
+function dashAdmin() {
+  const totalPatients = STORE.users.filter(u => u.role==='patient').length;
+  const totalAppts = STORE.appointments.length;
+  const pendingAppts = STORE.appointments.filter(a => a.status==='pending').length;
+  const unreadFb = STORE.feedback.filter(f => !f.read).length;
+  const recent = STORE.appointments.slice(-6).reverse();
+
+  return `
+  <div class="app">
+    ${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-hero"><div class="page-hero-content">
+        <h1>Admin Dashboard</h1><p>System-wide overview — ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>
+      </div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--sage-light)">👥</div><div><div class="stat-label">Patients</div><div class="stat-value">${totalPatients}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--gold-light)">👨‍⚕️</div><div><div class="stat-label">Doctors</div><div class="stat-value">${STORE.doctors.length}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg)">🗓️</div><div><div class="stat-label">Appointments</div><div class="stat-value">${totalAppts}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg)">⏳</div><div><div class="stat-label">Pending</div><div class="stat-value">${pendingAppts}</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--red-bg)">💬</div><div><div class="stat-label">New Feedback</div><div class="stat-value">${unreadFb}</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent Appointments</span><button class="btn btn-secondary btn-sm" onclick="navigate('admin_appts')">View all</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>${recent.map(a => {
+            const pat = getUser(a.patientId);
+            const doc = getDoctor(a.doctorId);
+            return `<tr>
+              <td><strong>${pat?.name}</strong></td>
+              <td>${doc?.name}</td>
+              <td style="font-size:13px;color:var(--ink3)">${fmtDate(a.date)} ${a.time}</td>
+              <td>${statusBadge(a.status)}</td>
+              <td class="actions-row">
+                ${a.status==='pending' ? `
+                  <button class="btn btn-success btn-sm" onclick="updateApptStatus(${a.id},'approved')">✓ Approve</button>
+                  <button class="btn btn-danger btn-sm" onclick="updateApptStatus(${a.id},'cancelled')">✕ Cancel</button>
+                ` : `<span style="font-size:12px;color:var(--ink3)">${a.status}</span>`}
+              </td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+// ── DOCTORS PAGE ──────────────────────────────────────────────
+let docFilter = '';
+function pageDoctors() {
+  const filtered = docFilter ? STORE.doctors.filter(d => d.spec.toLowerCase().includes(docFilter.toLowerCase())) : STORE.doctors;
+  const specs = [...new Set(STORE.doctors.map(d => d.spec))];
+  const u = STORE.currentUser;
+
+  return `
+  <div class="${u ? 'app' : ''}">
+    ${u ? buildSidebar() : ''}
+    <div class="${u ? 'main' : ''}">
+      <div class="${u ? 'page' : ''}">
+        ${u ? `<div class="page-hero"><div class="page-hero-content"><h1>Our Specialists</h1><p>Browse our team and book a consultation</p></div></div>` : `<div style="padding:48px 60px 0"><div class="section-eyebrow">Our Team</div><div class="page-title" style="margin-bottom:8px">Find your specialist</div><p class="page-sub">Browse all available doctors and view their schedules</p></div>`}
+        <div style="padding:${u?'0':'28px 60px'}">
+          <div class="filter-row" style="margin-bottom:20px">
+            <button class="filter-chip ${!docFilter?'active':''}" onclick="docFilter='';render()">All</button>
+            ${specs.map(s => `<button class="filter-chip ${docFilter===s?'active':''}" onclick="docFilter='${s}';render()">${s}</button>`).join('')}
+          </div>
+          <div class="doctors-strip">
+            ${filtered.map(d => `
+              <div class="doc-card" onclick="showDoctorModal(${d.id})">
+                <div class="doc-card-top" style="background:${d.color}">
+                  <span style="font-size:42px">${d.emoji}</span>
+                  <div class="doc-avail"></div>
+                </div>
+                <div class="doc-card-body">
+                  <div class="doc-name">${d.name}</div>
+                  <div class="doc-spec">${d.spec}</div>
+                  <p style="font-size:13px;color:var(--ink3);margin-top:6px;line-height:1.5">${d.bio}</p>
+                  <div class="doc-fee" style="margin-top:10px">Fee: <strong>${fmtUGX(d.fee)}</strong></div>
+                  <div style="margin-top:12px">
+                    ${u
+                      ? `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();navigate('book')">📅 Book</button>`
+                      : `<button class="btn btn-ghost btn-sm" style="background:var(--sage-light);color:var(--sage2);border:1px solid var(--sage-mid)" onclick="event.stopPropagation();navigate('login')">Sign in to book</button>`
+                    }
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function showDoctorModal(id) {
+  const doc = getDoctor(id);
+  if (!doc) return;
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  document.getElementById('modal-layer').innerHTML = `
+  <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-head" style="background:${doc.color};display:flex;align-items:center;gap:16px">
+        <span style="font-size:44px">${doc.emoji}</span>
+        <div>
+          <h3>${doc.name}</h3>
+          <div style="font-size:12px;color:var(--sage2);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:3px">${doc.spec}</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px;color:var(--ink3);line-height:1.65;margin-bottom:18px">${doc.bio}</p>
+        <div class="info-row"><span class="info-label">Consultation Fee:</span><span class="info-val" style="font-weight:700;color:var(--gold)">${fmtUGX(doc.fee)}</span></div>
+        <div style="margin-top:16px">
+          <div style="font-size:12px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Weekly Schedule</div>
+          <div class="schedule-grid">
+            ${days.map(day => {
+              const slot = doc.schedule.find(s => s.day === day);
+              return `<div class="schedule-day ${slot?'has-slots':''}">
+                <div class="schedule-day-name">${day}</div>
+                ${slot ? `<div class="schedule-time">${slot.start}</div><div class="schedule-time">${slot.end}</div><div class="schedule-slots">${slot.max} slots</div>` : `<div class="schedule-time" style="color:var(--ink3);opacity:.4">Off</div>`}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+        ${STORE.currentUser ? `<button class="btn btn-primary" onclick="closeModal();navigate('book')">📅 Book Appointment</button>` : `<button class="btn btn-primary" onclick="closeModal();navigate('login')">Sign In to Book</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+function closeModal() { document.getElementById('modal-layer').innerHTML = ''; }
+
+// ── BOOK APPOINTMENT ──────────────────────────────────────────
+let bookForm = { doctorId:'', date:'', time:'', reason:'' };
+let bookSuccess = false;
+function pageBook() {
+  const u = STORE.currentUser;
+  if (!u) return pageAuth();
+  if (bookSuccess) {
+    bookSuccess = false;
+    return `
+    <div class="app">${buildSidebar()}
+      <div class="main"><div class="page">
+        <div style="max-width:480px;margin:60px auto;text-align:center">
+          <div style="font-size:60px;margin-bottom:20px">🎉</div>
+          <h2 style="font-family:var(--serif);font-size:28px;margin-bottom:10px">Appointment Booked!</h2>
+          <p style="color:var(--ink3);font-size:15px;line-height:1.7;margin-bottom:28px">Your appointment request has been submitted. You'll receive confirmation once a doctor approves it.</p>
+          <div class="actions-row" style="justify-content:center">
+            <button class="btn btn-primary" onclick="navigate('appointments')">View My Appointments</button>
+            <button class="btn btn-secondary" onclick="navigate('book')">Book Another</button>
+          </div>
+        </div>
+      </div></div>
+    </div>`;
+  }
+
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-hero"><div class="page-hero-content"><h1>Book Appointment</h1><p>Schedule a consultation with a specialist</p></div></div>
+      ${formErrors.book ? `<div class="alert alert-error">❌ ${formErrors.book}</div>` : ''}
+      <div class="form-card" style="max-width:580px">
+        <div class="form-group">
+          <label class="form-label">Choose Doctor *</label>
+          <select id="bf-doctor" class="form-control">
+            <option value="">— Select a specialist —</option>
+            ${STORE.doctors.map(d => `<option value="${d.id}" ${bookForm.doctorId==d.id?'selected':''}>${d.name} — ${d.spec} (${fmtUGX(d.fee)})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input id="bf-date" type="date" class="form-control" value="${bookForm.date}" min="${new Date().toISOString().split('T')[0]}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Time *</label>
+            <input id="bf-time" type="time" class="form-control" value="${bookForm.time}">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason for Visit *</label>
+          <textarea id="bf-reason" class="form-control" rows="4" placeholder="Describe your symptoms or reason…">${bookForm.reason}</textarea>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" onclick="submitBooking()">📅 Confirm Booking</button>
+          <button class="btn btn-secondary" onclick="navigate('appointments')">Cancel</button>
+        </div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+function submitBooking() {
+  const doctorId = parseInt(document.getElementById('bf-doctor')?.value);
+  const date = document.getElementById('bf-date')?.value;
+  const time = document.getElementById('bf-time')?.value;
+  const reason = document.getElementById('bf-reason')?.value?.trim();
+  bookForm = { doctorId, date, time, reason };
+  if (!doctorId || !date || !time || !reason) {
+    formErrors = { book: 'Please fill in all required fields.' };
+    render(); return;
+  }
+  const appt = { id: STORE.nextId.appt++, patientId: STORE.currentUser.id, doctorId, date, time, reason, status:'pending', notes:'' };
+  STORE.appointments.push(appt);
+  bookForm = { doctorId:'', date:'', time:'', reason:'' };
+  formErrors = {};
+  bookSuccess = true;
+  render();
+}
+
+// ── MY APPOINTMENTS ───────────────────────────────────────────
+let apptFilter = '';
+function pageAppointments() {
+  const u = STORE.currentUser;
+  if (!u) return pageAuth();
+  let appts = myAppointments(u.id);
+  if (apptFilter) appts = appts.filter(a => a.status === apptFilter);
+
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header">
+        <div><div class="page-title">My Appointments</div><div class="page-sub">All your bookings in one place</div></div>
+        <button class="btn btn-primary" onclick="navigate('book')">+ New Booking</button>
+      </div>
+      <div class="filter-row">
+        ${['','pending','approved','completed','cancelled'].map(s => `
+          <button class="filter-chip ${apptFilter===s?'active':''}" onclick="apptFilter='${s}';render()">${s||'All'}</button>`).join('')}
+      </div>
+      ${appts.length ? appts.map(a => {
+        const doc = getDoctor(a.doctorId);
+        return `
+        <div class="appt-card">
+          <div class="appt-date-block">
+            <div class="appt-day">${fmtDay(a.date)}</div>
+            <div class="appt-month">${fmtMon(a.date)}</div>
+          </div>
+          <div>
+            <div class="appt-title">${doc?.name}</div>
+            <div class="appt-sub">${doc?.spec} · ${a.time}</div>
+            <div class="appt-sub" style="margin-top:4px">${a.reason.slice(0,70)}${a.reason.length>70?'…':''}</div>
+          </div>
+          ${statusBadge(a.status)}
+          <div class="actions-row">
+            ${a.status==='pending'||a.status==='approved' ? `<button class="btn btn-danger btn-sm" onclick="cancelAppt(${a.id})">Cancel</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty-state"><div class="empty-icon">🗓️</div><div class="empty-title">No appointments found</div><div class="empty-sub" style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="navigate('book')">Book your first appointment →</button></div></div>`}
+    </div></div>
+  </div>`;
+}
+
+function cancelAppt(id) {
+  const a = STORE.appointments.find(x => x.id === id);
+  if (a && (a.status === 'pending' || a.status === 'approved')) {
+    a.status = 'cancelled';
+    render();
+  }
+}
+function updateApptStatus(id, status) {
+  const a = STORE.appointments.find(x => x.id === id);
+  if (a) { a.status = status; render(); }
+}
+
+// ── MEDICAL RECORDS ───────────────────────────────────────────
+function pageRecords() {
+  const u = STORE.currentUser;
+  if (!u) return pageAuth();
+  const recs = myRecords(u.id);
+
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">Medical Records</div><div class="page-sub">Your complete health history</div></div></div>
+      ${recs.length ? recs.map(r => {
+        const doc = getDoctor(r.doctorId);
+        return `
+        <div class="record-card">
+          <div class="record-card-head">
+            <div>
+              <div style="font-weight:700;font-size:15px">${fmtDate(r.date)}</div>
+              <div style="font-size:12px;color:var(--sage2);margin-top:2px">Dr. ${doc?.name} · ${doc?.spec}</div>
+            </div>
+            ${r.followUp ? `<span class="badge badge-amber">Follow-up: ${fmtDate(r.followUp)}</span>` : ''}
+          </div>
+          <div class="record-card-body">
+            <div class="info-row"><span class="info-label">🩺 Diagnosis:</span><span class="info-val">${r.diagnosis}</span></div>
+            ${r.prescription ? `<div class="info-row"><span class="info-label">💊 Prescription:</span><span class="info-val">${r.prescription}</span></div>` : ''}
+            ${r.notes ? `<div class="info-row"><span class="info-label">📝 Treatment Notes:</span><span class="info-val">${r.notes}</span></div>` : ''}
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No records yet</div><div class="empty-sub">Records appear after your doctor completes a consultation</div></div>`}
+    </div></div>
+  </div>`;
+}
+
+// ── SCHEDULE (Doctor) ─────────────────────────────────────────
+function pageSchedule() {
+  const u = STORE.currentUser;
+  const doc = STORE.doctors.find(d => d.userId === u?.id);
+  if (!doc) return pageDashboard();
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">My Schedule</div><div class="page-sub">Weekly consultation timetable</div></div></div>
+      <div class="form-card" style="max-width:100%">
+        <div class="schedule-grid" style="grid-template-columns:repeat(7,1fr)">
+          ${days.map(day => {
+            const slot = doc.schedule.find(s => s.day === day);
+            return `
+            <div class="schedule-day ${slot?'has-slots':''}" style="padding:16px 10px;min-height:110px">
+              <div class="schedule-day-name" style="font-size:13px;font-weight:700">${day}</div>
+              ${slot ? `
+                <div class="schedule-time" style="font-size:13px;margin-top:8px;color:var(--sage)">${slot.start} – ${slot.end}</div>
+                <div class="schedule-slots" style="font-size:12px;margin-top:6px">Max: ${slot.max} patients</div>
+                <div style="margin-top:8px"><span class="badge badge-sage">Available</span></div>
+              ` : `<div style="margin-top:12px;color:var(--line);font-size:28px;text-align:center">—</div>`}
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:20px;padding:14px 16px;background:var(--sage-light);border-radius:9px;font-size:13px;color:var(--sage2)">
+          <strong>Consultation fee:</strong> ${fmtUGX(doc.fee)} per visit &nbsp;·&nbsp;
+          <strong>Specialization:</strong> ${doc.spec}
+        </div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+// ── MANAGE APPOINTMENTS (Doctor) ──────────────────────────────
+let manageFilter = '';
+function pageManageAppts() {
+  const u = STORE.currentUser;
+  const doc = STORE.doctors.find(d => d.userId === u?.id);
+  if (!doc) return pageDashboard();
+  let appts = doctorAppointments(doc.id);
+  if (manageFilter) appts = appts.filter(a => a.status === manageFilter);
+
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">Patient Appointments</div><div class="page-sub">Review and action patient bookings</div></div></div>
+      <div class="filter-row">
+        ${['','pending','approved','completed','cancelled'].map(s => `<button class="filter-chip ${manageFilter===s?'active':''}" onclick="manageFilter='${s}';render()">${s||'All'}</button>`).join('')}
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${appts.length ? appts.map(a => {
+              const pat = getUser(a.patientId);
+              return `<tr>
+                <td><strong>${pat?.name}</strong><br><span style="font-size:12px;color:var(--ink3)">${pat?.phone||''}</span></td>
+                <td style="font-weight:600">${fmtDate(a.date)}</td>
+                <td style="color:var(--sage);font-weight:600">${a.time}</td>
+                <td style="max-width:200px;font-size:13px;color:var(--ink3)">${a.reason.slice(0,60)}${a.reason.length>60?'…':''}</td>
+                <td>${statusBadge(a.status)}</td>
+                <td class="actions-row">
+                  ${a.status==='pending' ? `<button class="btn btn-success btn-sm" onclick="updateApptStatus(${a.id},'approved')">✓ Approve</button><button class="btn btn-danger btn-sm" onclick="updateApptStatus(${a.id},'cancelled')">✕</button>` : '—'}
+                </td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🗓️</div><div class="empty-title">No appointments</div></div></td></tr>`}
+          </tbody>
+        </table></div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+// ── ADMIN PAGES ───────────────────────────────────────────────
+let adminApptFilter = '';
+function pageAdminAppts() {
+  let appts = STORE.appointments.slice().sort((a,b) => new Date(b.date)-new Date(a.date));
+  if (adminApptFilter) appts = appts.filter(a => a.status === adminApptFilter);
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">All Appointments</div><div class="page-sub">Approve, cancel, and manage bookings</div></div></div>
+      <div class="filter-row">
+        ${['','pending','approved','completed','cancelled'].map(s => `<button class="filter-chip ${adminApptFilter===s?'active':''}" onclick="adminApptFilter='${s}';render()">${s||'All'}</button>`).join('')}
+      </div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date & Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${appts.map(a => {
+          const pat = getUser(a.patientId);
+          const doc = getDoctor(a.doctorId);
+          return `<tr>
+            <td><strong>${pat?.name}</strong></td>
+            <td>${doc?.name}</td>
+            <td style="font-size:13px;color:var(--ink3)">${fmtDate(a.date)}<br>${a.time}</td>
+            <td style="max-width:180px;font-size:13px;color:var(--ink3)">${a.reason.slice(0,55)}${a.reason.length>55?'…':''}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td class="actions-row">
+              ${a.status==='pending'?`<button class="btn btn-success btn-sm" onclick="updateApptStatus(${a.id},'approved')">✓</button><button class="btn btn-danger btn-sm" onclick="updateApptStatus(${a.id},'cancelled')">✕</button>`:'—'}
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div></div>
+    </div></div>
+  </div>`;
+}
+
+let patientSearch = '';
+function pageAdminPatients() {
+  let patients = STORE.users.filter(u => u.role === 'patient');
+  if (patientSearch) patients = patients.filter(u => u.name.toLowerCase().includes(patientSearch.toLowerCase()) || u.email.toLowerCase().includes(patientSearch.toLowerCase()));
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">Registered Patients</div><div class="page-sub">${STORE.users.filter(u=>u.role==='patient').length} patients in the system</div></div></div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <input id="ps-search" class="form-control" style="max-width:300px" placeholder="Search by name or email…" value="${patientSearch}" oninput="patientSearch=this.value;render()">
+      </div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Appointments</th><th>Records</th></tr></thead>
+        <tbody>${patients.map(p => {
+          const apptCount = STORE.appointments.filter(a => a.patientId===p.id).length;
+          const recCount = STORE.records.filter(r => r.patientId===p.id).length;
+          return `<tr>
+            <td><strong>${p.name}</strong></td>
+            <td style="font-size:13px">${p.email}</td>
+            <td style="font-size:13px;color:var(--ink3)">${p.phone||'—'}</td>
+            <td><span class="badge badge-blue">${apptCount}</span></td>
+            <td><span class="badge badge-sage">${recCount}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div></div>
+    </div></div>
+  </div>`;
+}
+
+function pageAdminDoctors() {
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">Doctor Directory</div><div class="page-sub">${STORE.doctors.length} doctors on staff</div></div></div>
+      <div class="card"><div class="table-wrap"><table>
+        <thead><tr><th>Doctor</th><th>Specialization</th><th>Fee</th><th>Schedule Days</th><th>Status</th></tr></thead>
+        <tbody>${STORE.doctors.map(d => `<tr>
+          <td><strong>${d.name}</strong></td>
+          <td><span class="badge badge-sage">${d.spec}</span></td>
+          <td style="font-weight:600;color:var(--gold)">${fmtUGX(d.fee)}</td>
+          <td style="font-size:13px;color:var(--ink3)">${d.schedule.map(s=>s.day).join(', ')}</td>
+          <td><span class="badge badge-green">● Available</span></td>
+        </tr>`).join('')}</tbody>
+      </table></div></div>
+    </div></div>
+  </div>`;
+}
+
+function pageAdminFeedback() {
+  return `
+  <div class="app">${buildSidebar()}
+    <div class="main"><div class="page">
+      <div class="page-header"><div><div class="page-title">Feedback & Messages</div><div class="page-sub">Patient contact form submissions</div></div></div>
+      ${STORE.feedback.map(f => `
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="card-title">${f.subject}</span>
+              ${!f.read ? `<span class="badge badge-red">New</span>` : ''}
+            </div>
+            <span style="font-size:12px;color:var(--ink3)">${fmtDate(f.date)}</span>
+          </div>
+          <div class="card-body">
+            <div class="info-row"><span class="info-label">From:</span><span class="info-val">${f.name} &lt;${f.email}&gt;</span></div>
+            <div style="height:1px;background:var(--line);margin:12px 0"></div>
+            <p style="font-size:14px;color:var(--ink2);line-height:1.7">${f.message}</p>
+          </div>
+        </div>`).join('')}
+      ${STORE.feedback.length === 0 ? `<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">No messages yet</div></div>` : ''}
+    </div></div>
+  </div>`;
+}
+
+// ── CONTACT ───────────────────────────────────────────────────
+let contactSuccess = false;
+function pageContact() {
+  const u = STORE.currentUser;
+  if (contactSuccess) {
+    contactSuccess = false;
+    return `
+    <div class="${u?'app':''}">
+      ${u ? buildSidebar() : ''}
+      <div class="${u?'main':''}">
+        <div style="padding:80px 60px;text-align:center;max-width:500px;margin:0 auto">
+          <div style="font-size:60px;margin-bottom:20px">✅</div>
+          <h2 style="font-family:var(--serif);font-size:28px;margin-bottom:10px">Message Sent!</h2>
+          <p style="color:var(--ink3);font-size:15px;line-height:1.7;margin-bottom:28px">Thank you for reaching out. Our team will respond within 24 hours.</p>
+          <div class="actions-row" style="justify-content:center">
+            <button class="btn btn-primary" onclick="navigate('home')">Back to Home</button>
+            <button class="btn btn-secondary" onclick="navigate('contact')">Send Another</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const info = [
+    ['📍','Address','Plot 12 Bombo Road, Kampala, Uganda'],
+    ['📞','Phone','+256 700 123 456'],
+    ['✉️','Email','info@medicare-clinic.ug'],
+    ['🕐','Working Hours','Mon–Sat: 8am–6pm · Sun: Emergencies only'],
+  ];
+
+  return `
+  <div class="${u?'app':''}">
+    ${u ? buildSidebar() : ''}
+    <div class="${u?'main':''}">
+      <div style="padding:${u?'32px 40px':'60px'}">
+        ${u ? `<div class="page-header"><div><div class="page-title">Contact Us</div><div class="page-sub">We'd love to hear from you</div></div></div>` :
+              `<div style="margin-bottom:40px"><div class="section-eyebrow">Get in Touch</div><div class="page-title">Contact & Feedback</div></div>`}
+        <div class="contact-layout">
+          <div>
+            <h3 style="font-family:var(--serif);font-size:22px;margin-bottom:8px;font-weight:500">We're here to help.</h3>
+            <p style="font-size:14px;color:var(--ink3);line-height:1.7;margin-bottom:28px">Have a question, complaint, or compliment? Fill in the form and we'll get back to you within one business day.</p>
+            ${info.map(([i,l,v]) => `
+              <div class="contact-info-item">
+                <div class="contact-info-icon">${i}</div>
+                <div><div class="contact-info-label">${l}</div><div class="contact-info-val">${v}</div></div>
+              </div>`).join('')}
+          </div>
+          <div class="form-card">
+            <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:20px;font-weight:500">Send us a message</h3>
+            ${formErrors.contact ? `<div class="alert alert-error">❌ ${formErrors.contact}</div>` : ''}
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Your Name *</label>
+                <input id="cf-name" class="form-control" placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input id="cf-email" class="form-control" type="email" placeholder="you@email.com">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject *</label>
+              <input id="cf-subject" class="form-control" placeholder="What is this about?">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message *</label>
+              <textarea id="cf-message" class="form-control" rows="5" placeholder="Write your message here…"></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="submitContact()">Send Message →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitContact() {
+  const name = document.getElementById('cf-name')?.value?.trim();
+  const email = document.getElementById('cf-email')?.value?.trim();
+  const subject = document.getElementById('cf-subject')?.value?.trim();
+  const message = document.getElementById('cf-message')?.value?.trim();
+  if (!name || !email || !subject || !message) {
+    formErrors = { contact: 'Please fill in all required fields.' };
+    render(); return;
+  }
+  STORE.feedback.push({ id: STORE.nextId.feedback++, name, email, subject, message, date: new Date().toISOString().split('T')[0], read:false });
+  formErrors = {};
+  contactSuccess = true;
+  render();
+}
+
+// ══════════════════════════════════════
+// MAIN RENDER
+// ══════════════════════════════════════
+const pageMap = {
+  home: pageHome,
+  login: () => pageAuth(),
+  dashboard: pageDashboard,
+  book: pageBook,
+  appointments: pageAppointments,
+  records: pageRecords,
+  doctors: pageDoctors,
+  schedule: pageSchedule,
+  manage_appts: pageManageAppts,
+  admin_appts: pageAdminAppts,
+  admin_patients: pageAdminPatients,
+  admin_doctors: pageAdminDoctors,
+  admin_feedback: pageAdminFeedback,
+  contact: pageContact,
+};
+
+function render() {
+  const u = STORE.currentUser;
+  const needsAuth = ['dashboard','book','appointments','records','schedule','manage_appts','admin_appts','admin_patients','admin_doctors','admin_feedback'];
+  if (needsAuth.includes(currentPage) && !u) { currentPage = 'login'; }
+
+  const pageFn = pageMap[currentPage] || pageHome;
+  const noShell = currentPage === 'home' || (currentPage === 'login' && !u) ||
+                  (!u && ['doctors','contact'].includes(currentPage));
+
+  document.getElementById('app').innerHTML = buildTopbar() +
+    `<div style="${noShell ? '' : ''}">${pageFn()}</div>` +
+    `<div id="modal-layer"></div>`;
+}
+
+// ══════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.innerHTML = '<div id="app"></div>';
+  render();
+  window.addEventListener('hashchange', () => {
+    const h = window.location.hash.slice(1);
+    if (h && pageMap[h]) { currentPage = h; render(); }
+  });
+});
+</script>
+</body>
+</html>
